@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/database/database_provider.dart';
 import '../../../core/errors/data_error_diagnostic.dart';
 import '../../../core/utils/date_utils.dart';
 import '../../../core/utils/trading_day_fallback.dart';
@@ -11,6 +12,7 @@ import '../../../data/adapters/nse/nse_financial_results_adapter.dart';
 import '../../../data/adapters/nse/nse_shareholding_adapter.dart';
 import '../../../data/adapters/rss/rss_news_adapter.dart';
 import '../../../data/providers/ingestion_providers.dart';
+import '../../../data/repositories/phase71_repository.dart';
 
 /// Selectable manual sync sources exposed in Settings (all 9 Phase 1-9 sources).
 enum SyncSourceOption {
@@ -322,7 +324,11 @@ class SettingsSyncController extends Notifier<SettingsSyncState> {
                 cache: cache,
               );
               final payload = await adapter.fetch(date);
-              return adapter.parse(payload).length;
+              final filings = adapter.parse(payload);
+              // Filter out placeholder XBRL URLs ending in '/-' cleanly.
+              return filings
+                  .where((f) => f.xbrlUrl != null && !f.xbrlUrl!.endsWith('/-'))
+                  .length;
             },
           );
         case SyncSourceOption.shareholding:
@@ -338,7 +344,16 @@ class SettingsSyncController extends Notifier<SettingsSyncState> {
                 cache: cache,
               );
               final payload = await adapter.fetch(date);
-              return adapter.parse(payload).length;
+              final snapshots = adapter.parse(payload);
+              final p71Repo = Phase71Repository(
+                ref.read(appDatabaseProvider),
+                marketDataRepo: ref.read(marketDataRepositoryProvider),
+              );
+              var saved = 0;
+              for (final snap in snapshots) {
+                if (await p71Repo.saveShareholdingSnapshot(snap)) saved++;
+              }
+              return saved;
             },
           );
         case SyncSourceOption.corporateActions:
@@ -354,7 +369,23 @@ class SettingsSyncController extends Notifier<SettingsSyncState> {
                 cache: cache,
               );
               final payload = await adapter.fetch(date);
-              return adapter.parse(payload).length;
+              final actions = adapter.parse(payload);
+              final p71Repo = Phase71Repository(
+                ref.read(appDatabaseProvider),
+                marketDataRepo: ref.read(marketDataRepositoryProvider),
+              );
+              var saved = 0;
+              for (final action in actions) {
+                final id =
+                    '${action.symbol}_${action.exDate}_${action.actionType}';
+                if (await p71Repo.saveCorporateAction(
+                  action,
+                  originalActionId: id,
+                )) {
+                  saved++;
+                }
+              }
+              return saved;
             },
           );
         case SyncSourceOption.rssNews:
