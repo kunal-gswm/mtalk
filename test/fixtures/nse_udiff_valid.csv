@@ -1,0 +1,2 @@
+TradDt,BizDt,Sgmt,Src,FinInstrmTp,FinInstrmId,ISIN,TckrSymb,SctySrs,XpryDt,FininstrmActlXpryDt,StrkPric,OptnTp,FinInstrmNm,OpnPric,HghPric,LwPric,ClsPric,LastPric,PrvsClsgPric,UndrlygPric,SttlmPric,OpnIntrst,ChngInOpnIntrst,TtlTradgVol,TtlTrfVal,TtlNbOfTxsExctd,SsnId,NewBrdLotQty,Rmks,Rsvd1,Rsvd2,Rsvd3,Rsvd4
+2025-01-02,2025-01-02,CM,NSE,STK,1001,INE000A01001,ALPHA,EQ,,,,,ALPHA TEST LIMITED,101.00,105.00,99.50,103.50,104.00,100.00,,103.50,,,50000,5112500.00,1200,F1,1,,,,,

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect width="512" height="512" rx="112" fill="#292A2E"/>
+  <rect x="64" y="64" width="384" height="384" rx="84" fill="#32343A" stroke="#3A3C44" stroke-width="4"/>
+  <!-- Three stepped market-structure bars (breadth, sector hierarchy, precision) -->
+  <rect x="136" y="256" width="56" height="128" rx="18" fill="#A5A7B0"/>
+  <rect x="228" y="192" width="56" height="192" rx="18" fill="#A49AC7"/>
+  <rect x="320" y="128" width="56" height="256" rx="18" fill="#72B99B"/>
+  <!-- Subtle analytical baseline -->
+  <rect x="120" y="400" width="272" height="12" rx="6" fill="#F0F0F0" opacity="0.22"/>
+</svg>

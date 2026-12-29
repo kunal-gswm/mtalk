@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 220" width="960" height="220">
+  <rect width="960" height="220" rx="28" fill="#292A2E"/>
+  <g transform="translate(36,30) scale(0.3125)">
+    <rect width="512" height="512" rx="112" fill="#32343A" stroke="#3A3C44" stroke-width="8"/>
+    <rect x="136" y="256" width="56" height="128" rx="18" fill="#A5A7B0"/>
+    <rect x="228" y="192" width="56" height="192" rx="18" fill="#A49AC7"/>
+    <rect x="320" y="128" width="56" height="256" rx="18" fill="#72B99B"/>
+    <rect x="120" y="400" width="272" height="12" rx="6" fill="#F0F0F0" opacity="0.22"/>
+  </g>
+  <text x="232" y="122" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="76" font-weight="700" fill="#F0F0F0" letter-spacing="-1.5">Money<tspan fill="#A49AC7">Talks</tspan></text>
+  <text x="236" y="162" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="22" font-weight="500" fill="#A5A7B0" letter-spacing="3.2">INDIAN EQUITY RESEARCH</text>
+</svg>

@@ -1,0 +1,21 @@
+# MoneyTalks — Phase 5 Financial Formulas
+
+- **EBIT:** `PBT + Finance Costs`
+- **EBITDA:** `EBIT + Depreciation & Amortisation`
+- **EBITDA Margin (%):** `(EBITDA / Revenue) * 100`
+- **Operating Margin (%):** `(EBIT / Revenue) * 100`
+- **Net Profit Margin (%):** `(PAT / Revenue) * 100`
+- **ROE (%):** `(PAT / Closing Equity) * 100` *(explicit closing-balance approximation until multi-year opening/closing pairs exist)*
+- **ROCE (%):** `(EBIT / (Equity + Borrowings)) * 100`
+- **ROA (%):** `(PAT / Total Assets) * 100`
+- **Asset Turnover:** `Revenue / Total Assets`
+- **Interest Coverage:** `EBIT / Finance Costs` (undefined if Finance Costs ≤ 0)
+- **Debt-to-Equity:** `Borrowings / Equity`
+- **Net Debt:** `Borrowings - Cash & Cash Equivalents`
+- **Free Cash Flow:** `Operating Cash Flow - |Capex|`
+- **OCF / PAT:** `Operating Cash Flow / PAT` (undefined if PAT ≤ 0)
+- **P/E:** `Close / Basic EPS` (FY/TTM only; undefined if EPS ≤ 0)
+- **P/B:** `Market Cap / Equity`
+- **P/S:** `Market Cap / Revenue` (FY/TTM only)
+- **EV:** `Market Cap + Borrowings - Cash`
+- **EV/EBITDA:** `EV / EBITDA` (FY/TTM only; undefined if EBITDA ≤ 0)
