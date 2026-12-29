@@ -169,11 +169,17 @@ class Phase4DataRepository {
     });
   }
 
-  /// Persists normalized financial statements keeping standalone/consolidated
-  /// and period types strictly separate.
+  /// Persists normalized financial statements keeping standalone/consolidated,
+  /// period types, and revisions strictly separate (`v5` unique key).
   Future<int> saveFinancialStatement(
-    NormalizedFinancialStatement statement,
-  ) async {
+    NormalizedFinancialStatement statement, {
+    String? filingDate,
+    String? publicationTimestamp,
+    String? sourceAnnouncementId,
+    String? sourceUrl,
+    String revisionIdentifier = '1',
+    String availabilityDateConfidence = 'UNKNOWN',
+  }) async {
     return _db.runInTransaction(() async {
       final instId = await _marketDataRepo.upsertInstrument(
         exchange: 'NSE',
@@ -192,7 +198,8 @@ class Phase4DataRepository {
                     t.periodEnd.equals(statement.periodEnd) &
                     t.periodType.equals(statement.periodType.dbValue) &
                     t.scope.equals(statement.scope.dbValue) &
-                    t.source.equals(statement.source),
+                    t.source.equals(statement.source) &
+                    t.revisionIdentifier.equals(revisionIdentifier),
               ))
               .getSingleOrNull();
 
@@ -212,6 +219,12 @@ class Phase4DataRepository {
                   isAudited: Value(statement.isAudited),
                   source: statement.source,
                   fetchedAt: statement.fetchedAt,
+                  filingDate: Value(filingDate),
+                  publicationTimestamp: Value(publicationTimestamp),
+                  sourceAnnouncementId: Value(sourceAnnouncementId),
+                  sourceUrl: Value(sourceUrl),
+                  revisionIdentifier: Value(revisionIdentifier),
+                  availabilityDateConfidence: Value(availabilityDateConfidence),
                 ),
               );
 

@@ -29,9 +29,11 @@ class XbrlExtractorAdapter {
     bool forceRefresh = false,
     CancelToken? cancelToken,
   }) async {
-    final url = filing.xbrlUrl;
-    if (url == null || url.isEmpty) {
-      throw ArgumentError('Filing ${filing.seqNumber} has no xbrlUrl.');
+    final url = filing.xbrlUrl?.trim();
+    if (url == null || url.isEmpty || url.endsWith('/-')) {
+      throw ArgumentError(
+        'Filing ${filing.seqNumber} has no valid downloadable xbrlUrl.',
+      );
     }
 
     final cacheKey = 'xbrl_${filing.symbol}_${filing.seqNumber}';

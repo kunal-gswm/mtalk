@@ -11,8 +11,10 @@ import '../../../data/adapters/nse/nse_corporate_announcements_adapter.dart';
 import '../../../data/adapters/nse/nse_financial_results_adapter.dart';
 import '../../../data/adapters/nse/nse_shareholding_adapter.dart';
 import '../../../data/adapters/rss/rss_news_adapter.dart';
+import '../../../data/adapters/xbrl/xbrl_extractor_adapter.dart';
 import '../../../data/providers/ingestion_providers.dart';
 import '../../../data/repositories/phase71_repository.dart';
+import '../../../domain/services/xbrl_batch_ingestion_service.dart';
 
 /// Selectable manual sync sources exposed in Settings (all 9 Phase 1-9 sources).
 enum SyncSourceOption {
@@ -315,7 +317,7 @@ class SettingsSyncController extends Notifier<SettingsSyncState> {
           await _syncGenericFetch(
             sourceKey: state.selectedSource.sourceKey,
             targetDate: date,
-            label: 'Financial Results',
+            label: 'Financial Results / XBRL (batch of 5)',
             fetcher: () async {
               final http = ref.read(httpClientProvider);
               final cache = await ref.read(responseCacheProvider.future);
@@ -325,10 +327,13 @@ class SettingsSyncController extends Notifier<SettingsSyncState> {
               );
               final payload = await adapter.fetch(date);
               final filings = adapter.parse(payload);
-              // Filter out placeholder XBRL URLs ending in '/-' cleanly.
-              return filings
-                  .where((f) => f.xbrlUrl != null && !f.xbrlUrl!.endsWith('/-'))
-                  .length;
+              final batchRunner = XbrlBatchIngestionService(
+                extractor: XbrlExtractorAdapter(httpClient: http, cache: cache),
+                repository: ref.read(phase4DataRepositoryProvider),
+                defaultMaxBatchSize: 5,
+              );
+              final report = await batchRunner.ingestBatch(filings);
+              return report.succeeded + report.partial;
             },
           );
         case SyncSourceOption.shareholding:
