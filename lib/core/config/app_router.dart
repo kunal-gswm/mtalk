@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../theme/app_motion.dart';
+
 import '../../features/company/presentation/company_detail_screen.dart';
 import '../../features/company/presentation/peer_comparison_screen.dart';
 import '../../features/discovery/presentation/discover_screen.dart';
@@ -20,33 +22,48 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/settings',
         name: 'settings',
-        builder: (context, state) => const SettingsScreen(),
+        pageBuilder: (context, state) => AppMotion.fadeSlidePage(
+          state: state,
+          child: const SettingsScreen(),
+        ),
       ),
       GoRoute(
         path: '/sectors/:sectorId',
         name: 'sectorDetail',
-        builder: (context, state) {
+        pageBuilder: (context, state) {
           final id = int.tryParse(state.pathParameters['sectorId'] ?? '') ?? 0;
-          return SectorDetailScreen(sectorId: id);
+          return AppMotion.fadeSlidePage(
+            state: state,
+            child: SectorDetailScreen(sectorId: id),
+          );
         },
       ),
       GoRoute(
         path: '/company/:symbol',
         name: 'companyDetail',
-        builder: (context, state) {
+        pageBuilder: (context, state) {
           final symbol = state.pathParameters['symbol'] ?? '';
-          return CompanyDetailScreen(symbol: symbol);
+          return AppMotion.fadeSlidePage(
+            state: state,
+            child: CompanyDetailScreen(symbol: symbol),
+          );
         },
       ),
       GoRoute(
         path: '/compare',
         name: 'peerComparison',
-        builder: (context, state) => const PeerComparisonScreen(),
+        pageBuilder: (context, state) => AppMotion.fadeSlidePage(
+          state: state,
+          child: const PeerComparisonScreen(),
+        ),
       ),
       GoRoute(
         path: '/portfolio',
         name: 'portfolioResearch',
-        builder: (context, state) => const PortfolioResearchScreen(),
+        pageBuilder: (context, state) => AppMotion.fadeSlidePage(
+          state: state,
+          child: const PortfolioResearchScreen(),
+        ),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
