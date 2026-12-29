@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/database/database_provider.dart';
+import '../../../core/errors/data_error_diagnostic.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../data/repositories/company_intelligence_repository.dart';
 import '../../../domain/services/company_intelligence/peer_comparison_service.dart';
@@ -111,7 +112,11 @@ class _PeerComparisonScreenState extends ConsumerState<PeerComparisonScreen> {
                       color: AppColors.accent,
                     ),
                     error: (e, _) => Text(
-                      e.toString(),
+                      DataErrorDiagnostic.fromError(
+                        e,
+                        source: 'local_database',
+                        operation: 'peer comparison',
+                      ).userMessage,
                       style: const TextStyle(color: AppColors.negative),
                     ),
                     data: (items) {

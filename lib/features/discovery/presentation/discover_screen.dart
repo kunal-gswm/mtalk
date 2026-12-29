@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/database/database_provider.dart';
+import '../../../core/errors/data_error_diagnostic.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../data/repositories/screener_repository.dart';
 import '../../../shared/components/financial_ui_components.dart';
@@ -189,7 +190,11 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
               error: (err, _) => StateMessageCard(
                 icon: Icons.error_outline_rounded,
                 title: 'Screener Error',
-                message: err.toString(),
+                message: DataErrorDiagnostic.fromError(
+                  err,
+                  source: 'local_database',
+                  operation: 'stock screener',
+                ).userMessage,
                 accentColor: AppColors.negative,
                 actionLabel: 'Retry',
                 onAction: () =>

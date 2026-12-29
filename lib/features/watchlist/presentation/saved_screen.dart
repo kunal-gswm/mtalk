@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/database/database_provider.dart';
+import '../../../core/errors/data_error_diagnostic.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../data/repositories/investment_thesis_repository.dart';
 import '../../../data/repositories/watchlist_repository.dart';
@@ -400,7 +401,11 @@ class _SavedScreenState extends ConsumerState<SavedScreen> {
               error: (err, _) => StateMessageCard(
                 icon: Icons.error_outline_rounded,
                 title: 'Watchlist Error',
-                message: err.toString(),
+                message: DataErrorDiagnostic.fromError(
+                  err,
+                  source: 'local_database',
+                  operation: 'watchlists',
+                ).userMessage,
                 accentColor: AppColors.negative,
               ),
               data: (lists) {
@@ -560,7 +565,11 @@ class _SavedScreenState extends ConsumerState<SavedScreen> {
             asyncTheses.when(
               loading: () => const SizedBox.shrink(),
               error: (err, _) => Text(
-                err.toString(),
+                DataErrorDiagnostic.fromError(
+                  err,
+                  source: 'local_database',
+                  operation: 'saved records',
+                ).userMessage,
                 style: const TextStyle(color: AppColors.negative, fontSize: 12),
               ),
               data: (theses) {
@@ -684,7 +693,11 @@ class _SavedScreenState extends ConsumerState<SavedScreen> {
             asyncNotes.when(
               loading: () => const SizedBox.shrink(),
               error: (err, _) => Text(
-                err.toString(),
+                DataErrorDiagnostic.fromError(
+                  err,
+                  source: 'local_database',
+                  operation: 'saved records',
+                ).userMessage,
                 style: const TextStyle(color: AppColors.negative, fontSize: 12),
               ),
               data: (notes) {

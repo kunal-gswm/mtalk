@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/database/database_provider.dart';
+import '../../../core/errors/data_error_diagnostic.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../shared/components/financial_ui_components.dart';
 import '../../../shared/components/neomorphic_surface.dart';
@@ -152,7 +153,11 @@ class _NewsScreenState extends ConsumerState<NewsScreen> {
               error: (err, _) => StateMessageCard(
                 icon: Icons.error_outline_rounded,
                 title: 'Failed to Load Feed',
-                message: err.toString(),
+                message: DataErrorDiagnostic.fromError(
+                  err,
+                  source: 'local_database',
+                  operation: 'news and disclosures',
+                ).userMessage,
                 accentColor: AppColors.negative,
               ),
               data: (entries) {

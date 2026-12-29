@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/errors/data_error_diagnostic.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../data/repositories/company_intelligence_repository.dart';
 import '../../../domain/services/company_intelligence/company_intelligence_models.dart';
@@ -32,7 +33,11 @@ class CompanyDetailScreen extends ConsumerWidget {
             child: StateMessageCard(
               icon: Icons.error_outline_rounded,
               title: 'Failed to Load Company',
-              message: error.toString(),
+              message: DataErrorDiagnostic.fromError(
+                error,
+                source: 'local_database',
+                operation: 'company workspace',
+              ).userMessage,
               accentColor: AppColors.negative,
               actionLabel: 'Retry',
               onAction: () => ref.invalidate(companyWorkspaceProvider(symbol)),

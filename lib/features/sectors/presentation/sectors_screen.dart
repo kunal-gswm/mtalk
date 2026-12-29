@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/errors/data_error_diagnostic.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../data/repositories/intelligence_repository.dart';
 import '../../../domain/analytics/models/analytics_result.dart';
@@ -80,7 +81,11 @@ class _SectorsScreenState extends ConsumerState<SectorsScreen> {
             child: StateMessageCard(
               icon: Icons.error_outline_rounded,
               title: 'Failed to Load Sectors',
-              message: error.toString(),
+              message: DataErrorDiagnostic.fromError(
+                error,
+                source: 'local_database',
+                operation: 'sector intelligence',
+              ).userMessage,
               accentColor: AppColors.negative,
               actionLabel: 'Retry',
               onAction: () => ref.invalidate(sectorSummariesProvider),

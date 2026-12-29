@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/database/database_provider.dart';
+import '../../../core/errors/data_error_diagnostic.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../data/repositories/portfolio_research_repository.dart';
 import '../../../shared/components/financial_ui_components.dart';
@@ -226,7 +227,11 @@ class PortfolioResearchScreen extends ConsumerWidget {
           error: (e, _) => StateMessageCard(
             icon: Icons.error_outline_rounded,
             title: 'Portfolio Error',
-            message: e.toString(),
+            message: DataErrorDiagnostic.fromError(
+              e,
+              source: 'local_database',
+              operation: 'research portfolios',
+            ).userMessage,
             accentColor: AppColors.negative,
           ),
           data: (portfolios) {
