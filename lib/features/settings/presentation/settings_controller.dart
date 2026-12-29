@@ -15,6 +15,7 @@ import '../../../data/adapters/xbrl/xbrl_extractor_adapter.dart';
 import '../../../data/providers/ingestion_providers.dart';
 import '../../../data/repositories/phase71_repository.dart';
 import '../../../domain/services/xbrl_batch_ingestion_service.dart';
+import '../../../domain/services/xbrl_resume_cursor.dart';
 
 /// Selectable manual sync sources exposed in Settings (all 9 Phase 1-9 sources).
 enum SyncSourceOption {
@@ -330,6 +331,9 @@ class SettingsSyncController extends Notifier<SettingsSyncState> {
               final batchRunner = XbrlBatchIngestionService(
                 extractor: XbrlExtractorAdapter(httpClient: http, cache: cache),
                 repository: ref.read(phase4DataRepositoryProvider),
+                cursorStore: XbrlResumeCursorStore(
+                  ref.read(appDatabaseProvider),
+                ),
                 defaultMaxBatchSize: 5,
               );
               final report = await batchRunner.ingestBatch(filings);

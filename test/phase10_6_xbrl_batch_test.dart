@@ -109,7 +109,7 @@ void main() {
       expect(report.succeeded, 2); // 1190839 + 1191885
       expect(report.failed, 1); // FAIL1
       expect(report.partial, 1); // PARTIAL
-      expect(report.remainingCount, 1); // LATER1 left for next batch
+      expect(report.remainingCount, 2); // FAIL1 (retryable) + LATER1 left for next batch
       expect(extractor.calls, ['1190839', 'FAIL1', '1191885', 'PARTIAL']);
 
       final periods = await db.select(db.financialPeriods).get();

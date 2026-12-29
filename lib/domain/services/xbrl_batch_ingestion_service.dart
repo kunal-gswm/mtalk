@@ -4,6 +4,7 @@ import '../../core/errors/data_error_diagnostic.dart';
 import '../../data/adapters/nse/nse_financial_results_adapter.dart';
 import '../../data/adapters/xbrl/xbrl_extractor_adapter.dart';
 import '../../data/repositories/phase4_data_repository.dart';
+import 'xbrl_resume_cursor.dart';
 
 enum XbrlBatchItemStatus { success, partial, failed, skipped }
 
@@ -54,11 +55,13 @@ class XbrlBatchIngestionService {
   const XbrlBatchIngestionService({
     required this.extractor,
     required this.repository,
+    this.cursorStore,
     this.defaultMaxBatchSize = 5,
   });
 
   final XbrlExtractorAdapter extractor;
   final Phase4DataRepository repository;
+  final XbrlResumeCursorStore? cursorStore;
   final int defaultMaxBatchSize;
 
   static bool isValidXbrlUrl(String? url) {
@@ -69,6 +72,8 @@ class XbrlBatchIngestionService {
   Future<XbrlBatchReport> ingestBatch(
     List<NseFinancialResultFiling> filings, {
     int? maxBatchSize,
+    String jobId = 'nse_xbrl_default',
+    String selectionKey = 'quarterly_default',
     CancelToken? cancelToken,
     void Function(XbrlBatchItemResult result, int index, int total)? onProgress,
   }) async {
@@ -76,18 +81,39 @@ class XbrlBatchIngestionService {
     final results = <XbrlBatchItemResult>[];
     var downloaded = 0;
     var cancelled = false;
-    var lastIndex = 0;
+
+    final prior = await cursorStore?.load(expectedSelectionKey: selectionKey);
+    final completedSeqs = <String>{...?prior?.completedSeqs};
+    final failedSeqs = <String>{...?prior?.failedSeqs};
+    var cursorState =
+        prior?.copyWith(
+          status: XbrlJobStatus.running,
+          totalEligible: filings.length,
+          updatedAt: DateTime.now().toUtc(),
+        ) ??
+        XbrlResumeState(
+          jobId: jobId,
+          selectionKey: selectionKey,
+          status: XbrlJobStatus.running,
+          totalEligible: filings.length,
+          updatedAt: DateTime.now().toUtc(),
+        );
+    if (cursorStore != null) {
+      await cursorStore!.save(cursorState);
+    }
 
     for (var i = 0; i < filings.length; i++) {
       if (cancelToken?.isCancelled ?? false) {
         cancelled = true;
         break;
       }
+      final filing = filings[i];
+      if (completedSeqs.contains(filing.seqNumber)) {
+        continue; // Already persisted or terminally skipped in a prior run.
+      }
       if (downloaded >= limit) {
         break;
       }
-      lastIndex = i + 1;
-      final filing = filings[i];
 
       if (!isValidXbrlUrl(filing.xbrlUrl)) {
         final r = XbrlBatchItemResult(
@@ -97,6 +123,13 @@ class XbrlBatchIngestionService {
           errorMessage: 'Placeholder or missing XBRL URL.',
         );
         results.add(r);
+        completedSeqs.add(filing.seqNumber);
+        cursorState = cursorState.copyWith(
+          completedSeqs: completedSeqs,
+          skippedCount: cursorState.skippedCount + 1,
+          updatedAt: DateTime.now().toUtc(),
+        );
+        if (cursorStore != null) await cursorStore!.save(cursorState);
         onProgress?.call(r, i + 1, filings.length);
         continue;
       }
@@ -133,6 +166,21 @@ class XbrlBatchIngestionService {
           unmappedConcepts: extraction.unmappedConcepts.length,
         );
         results.add(r);
+        completedSeqs.add(filing.seqNumber);
+        failedSeqs.remove(filing.seqNumber);
+        cursorState = cursorState.copyWith(
+          lastSuccessfulSeq: filing.seqNumber,
+          completedSeqs: completedSeqs,
+          failedSeqs: failedSeqs,
+          succeededCount: status == XbrlBatchItemStatus.success
+              ? cursorState.succeededCount + 1
+              : cursorState.succeededCount,
+          partialCount: status == XbrlBatchItemStatus.partial
+              ? cursorState.partialCount + 1
+              : cursorState.partialCount,
+          updatedAt: DateTime.now().toUtc(),
+        );
+        if (cursorStore != null) await cursorStore!.save(cursorState);
         onProgress?.call(r, i + 1, filings.length);
       } catch (e) {
         final diag = DataErrorDiagnostic.fromError(
@@ -147,13 +195,39 @@ class XbrlBatchIngestionService {
           errorMessage: diag.userMessage,
         );
         results.add(r);
+        failedSeqs.add(filing.seqNumber);
+        cursorState = cursorState.copyWith(
+          failedSeqs: failedSeqs,
+          failedCount: cursorState.failedCount + 1,
+          updatedAt: DateTime.now().toUtc(),
+        );
+        if (cursorStore != null) await cursorStore!.save(cursorState);
         onProgress?.call(r, i + 1, filings.length);
       }
     }
 
+    final remaining = filings
+        .where((f) => !completedSeqs.contains(f.seqNumber))
+        .length;
+    final finalStatus = cancelled
+        ? XbrlJobStatus.cancelled
+        : (remaining == 0
+              ? (failedSeqs.isNotEmpty
+                    ? XbrlJobStatus.partial
+                    : XbrlJobStatus.completed)
+              : XbrlJobStatus.paused);
+    if (cursorStore != null) {
+      await cursorStore!.save(
+        cursorState.copyWith(
+          status: finalStatus,
+          updatedAt: DateTime.now().toUtc(),
+        ),
+      );
+    }
+
     return XbrlBatchReport(
       items: results,
-      remainingCount: (filings.length - lastIndex).clamp(0, filings.length),
+      remainingCount: remaining < 0 ? 0 : remaining,
       cancelled: cancelled,
     );
   }
